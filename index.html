@@ -4,296 +4,358 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Fraction Kitchen: slice pizzas, build a fraction wall, compare fractions and earn stars in a chocolate-bar quiz.">
-<style>
-:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-body { margin: 0; font: 14px system-ui, sans-serif; }
-img { max-width: 100%; }
-[hidden] { display: none !important; }
-</style>
+<meta name="theme-color" content="#EAF1F7">
 <title>Fraction Kitchen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
-/* Layout: a kitchen counter — header, four big station tabs, one station at a time on a card with a "talk about it" prompt for the teacher */
+/* Layout: compact header, one activity at a time; tab strip on wide screens, app-style bottom bar on phones */
 :root {
-  --bg: #EAF1F7; --surface: #FFFFFF; --surface-2: #F5F8FC; --ink: #1D2840; --muted: #56688A; --line: #CFDBE8;
+  --bg: #EAF1F7; --surface: #FFFFFF; --surface-2: #F3F7FB; --ink: #1D2840; --muted: #56688A; --line: #D5E0EC;
   --tomato: #E2492F; --sun: #FFB81F; --mint: #1E9E8A; --grape: #6650E0; --sky: #2F86D6; --berry: #D63E86;
-  --choc: #6E3F22; --choc-hi: #9A6240; --crust: #EDB867; --crust-edge: #C98A3A; --cheese: #FFDF8A; --plate: #DCE6F1;
-  --good: #1E9E8A; --bad: #D2402A;
+  --choc: #6E3F22; --choc-hi: #9A6240; --crust: #E9B266; --crust-edge: #C68636; --dough: #F7E7C6; --cheese: #FFD970; --pep: #B5301C; --plate: #DCE6F1;
+  --good: #1E9E8A; --bad: #D2402A; --on-accent: #FFFFFF;
   --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   --body: "Nunito", "Segoe UI", system-ui, sans-serif;
-  --radius: 18px;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111726; --surface: #1A2236; --surface-2: #212B42; --ink: #EEF2FA; --muted: #A2B2CF; --line: #2F3B56;
-  --tomato: #FF6A50; --sun: #FFC845; --mint: #3CCAB3; --grape: #9887FF; --sky: #5BA8F0; --berry: #F06BA9;
-  --choc: #7B4A2C; --choc-hi: #A8714F; --crust: #D6A35A; --crust-edge: #A9732E; --cheese: #EFCB6E; --plate: #26314A;
-  --good: #3CCAB3; --bad: #FF6A50; color-scheme: dark } }
+  --bg: #111726; --surface: #1A2236; --surface-2: #222C44; --ink: #EEF2FA; --muted: #A2B2CF; --line: #2F3B56;
+  --tomato: #FF6A50; --sun: #FFC845; --mint: #33BFA9; --grape: #8C7BFF; --sky: #5BA8F0; --berry: #F06BA9;
+  --choc: #6A3F25; --choc-hi: #A8714F; --crust: #CF9C55; --crust-edge: #A06A2A; --dough: #E3CFA6; --cheese: #F2C95C; --pep: #B5301C; --plate: #26314A;
+  --good: #3CCAB3; --bad: #FF7A62; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #111726; --surface: #1A2236; --surface-2: #212B42; --ink: #EEF2FA; --muted: #A2B2CF; --line: #2F3B56;
-  --tomato: #FF6A50; --sun: #FFC845; --mint: #3CCAB3; --grape: #9887FF; --sky: #5BA8F0; --berry: #F06BA9;
-  --choc: #7B4A2C; --choc-hi: #A8714F; --crust: #D6A35A; --crust-edge: #A9732E; --cheese: #EFCB6E; --plate: #26314A;
-  --good: #3CCAB3; --bad: #FF6A50; color-scheme: dark }
+  --bg: #111726; --surface: #1A2236; --surface-2: #222C44; --ink: #EEF2FA; --muted: #A2B2CF; --line: #2F3B56;
+  --tomato: #FF6A50; --sun: #FFC845; --mint: #33BFA9; --grape: #8C7BFF; --sky: #5BA8F0; --berry: #F06BA9;
+  --choc: #6A3F25; --choc-hi: #A8714F; --crust: #CF9C55; --crust-edge: #A06A2A; --dough: #E3CFA6; --cheese: #F2C95C; --pep: #B5301C; --plate: #26314A;
+  --good: #3CCAB3; --bad: #FF7A62; color-scheme: dark }
 
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; }
-.wrap { max-width: 980px; margin: 0 auto; padding-block: 20px 48px;
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+.wrap { max-width: 1000px; margin: 0 auto; padding-block: 16px 40px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 
 /* header */
-header.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 18px; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand svg { width: 52px; height: 52px; flex: none; }
-.brand h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; letter-spacing: -0.01em; }
-.brand p { margin: 0; color: var(--muted); font-weight: 600; font-size: 0.95rem; }
-.top-tools { display: flex; gap: 8px; align-items: center; }
-.pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.pill .star { color: var(--sun); }
-.icon-btn { background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 700; }
+header.top { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand svg { width: 44px; height: 44px; flex: none; }
+.brand h1 { font-size: clamp(1.45rem, 4vw, 2rem); font-weight: 700; white-space: nowrap; }
+.top-tools { display: flex; gap: 8px; align-items: center; flex: none; }
+.stars { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px; font-family: var(--display); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; height: 42px; }
+.stars svg { width: 20px; height: 20px; fill: var(--sun); }
+.round-btn { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; padding: 0; color: var(--muted); }
+.round-btn svg { width: 20px; height: 20px; }
+.round-btn:hover { color: var(--ink); }
 
 /* tabs */
-nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-.tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 12px 14px; transition: transform .15s, border-color .15s; min-width: 0; }
-.tab:hover { transform: translateY(-2px); }
-.tab b { font-family: var(--display); font-size: 1.15rem; font-weight: 600; }
-.tab span { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
-.tab[aria-selected="true"] { border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
-.tab .dot { width: 14px; height: 14px; border-radius: 50%; margin-bottom: 4px; }
-@media (max-width: 720px) { nav.tabs { grid-template-columns: repeat(2, 1fr); } .tab span { display: none; } }
+nav.tabs { display: flex; gap: 6px; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 6px; margin-bottom: 14px; }
+.tab { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; border-radius: 14px; padding: 10px 8px; font-family: var(--display); font-weight: 600; font-size: 1.05rem; color: var(--muted); transition: background .15s, color .15s; }
+.tab svg { width: 24px; height: 24px; flex: none; fill: currentColor; }
+.tab:hover:not([aria-selected="true"]) { background: var(--surface-2); color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--tc); color: var(--on-accent); }
+.tab .short { display: none; }
 
-/* station card */
-.station { background: var(--surface); border: 2px solid var(--line); border-radius: 24px; padding: clamp(16px, 3vw, 28px); }
-.station-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; margin-bottom: 14px; }
-.station-head h2 { font-size: clamp(1.4rem, 3.2vw, 1.9rem); font-weight: 600; }
-.station-head p { margin: 4px 0 0; color: var(--muted); max-width: 60ch; }
-.talk { margin-top: 20px; padding: 12px 16px; border-radius: 14px; background: var(--surface-2); border: 2px dashed var(--line); color: var(--muted); font-size: 0.95rem; }
-.talk b { color: var(--ink); font-family: var(--display); font-weight: 600; letter-spacing: 0.02em; }
+/* station */
+.station { --accent: var(--tomato); background: var(--surface); border: 2px solid var(--line); border-radius: 24px; padding: clamp(16px, 3vw, 28px); }
+.station-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 18px; }
+.station-head h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: 600; }
+.station-head p { margin: 2px 0 0; color: var(--muted); font-weight: 600; }
+.grownups { margin-top: 22px; border-top: 2px dashed var(--line); padding-top: 12px; color: var(--muted); font-size: 0.95rem; }
+.grownups summary { cursor: pointer; font-weight: 800; color: var(--muted); list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.grownups summary::-webkit-details-marker { display: none; }
+.grownups summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-2); font-weight: 800; }
+.grownups[open] summary::before { content: "−"; }
+.grownups p { margin: 8px 0 0; max-width: 70ch; }
 
-/* shared bits */
+/* fractions */
 .frac { display: inline-flex; flex-direction: column; align-items: center; font-family: var(--display); font-weight: 700; line-height: 1; vertical-align: middle; font-variant-numeric: tabular-nums; }
 .frac > span:first-child { padding: 0 0.15em 0.08em; border-bottom: 0.08em solid currentColor; }
 .frac > span:last-child { padding-top: 0.08em; }
-.big-frac { font-size: clamp(3.4rem, 9vw, 5rem); }
-.mid-frac { font-size: 2rem; }
-.btn { border: 2px solid var(--ink); background: var(--surface); border-radius: 14px; padding: 10px 18px; font-weight: 800; box-shadow: 0 3px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
-.btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
-.btn.primary { background: var(--ink); color: var(--surface); }
-.btn:disabled { opacity: .4; cursor: not-allowed; }
-.stepper { display: inline-flex; align-items: center; gap: 8px; background: var(--surface-2); border-radius: 999px; padding: 4px; border: 2px solid var(--line); }
-.stepper button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--surface); font-size: 1.4rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 0 var(--line); }
-.stepper output { min-width: 2.2ch; text-align: center; font-family: var(--display); font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.ifrac { font-family: var(--display); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ifrac sup, .ifrac sub { font-size: 0.8em; line-height: 0; }
+.ifrac sup { vertical-align: 0.35em; } .ifrac sub { vertical-align: -0.1em; }
+
+/* buttons */
+.btn { border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 10px 16px; font-weight: 800; box-shadow: 0 3px 0 var(--line); transition: transform .08s, box-shadow .08s, background .15s; }
+.btn:hover { border-color: var(--muted); }
+.btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn.right:disabled { opacity: 1; }
+#cmpNew { white-space: nowrap; flex: none; }
+.link-btn { border: 0; background: none; color: var(--muted); font-weight: 800; padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px; }
+.link-btn:hover { color: var(--ink); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border-radius: 999px; padding: 4px; border: 2px solid var(--line); }
+.stepper button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--surface); font-size: 1.35rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 0 var(--line); }
+.stepper button:active { transform: translateY(2px); box-shadow: none; }
+.stepper output { min-width: 2.4ch; text-align: center; font-family: var(--display); font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: var(--muted); }
 
 /* pizza */
-.pizza-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
-@media (max-width: 720px) { .pizza-grid { grid-template-columns: 1fr; } }
-.pizza-box { position: relative; max-width: 420px; width: 100%; margin: 0 auto; }
+#tab-pizza { --accent: var(--tomato); }
+.pizza-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.pizza-box { max-width: 400px; width: 100%; margin: 0 auto; }
 #pizza { width: 100%; height: auto; display: block; touch-action: manipulation; }
 #pizza .slice { cursor: pointer; transition: transform .2s ease; transform-origin: 0 0; }
-#pizza .slice:hover { transform: scale(1.025); }
+#pizza .slice:hover { transform: scale(1.03); }
 #pizza .slice:focus { outline: none; }
 #pizza .slice:focus-visible .base { stroke: var(--sky); stroke-width: 4; }
-.readout { display: flex; flex-direction: column; gap: 14px; }
-.readout .say { font-family: var(--display); font-size: 1.5rem; font-weight: 600; }
-.readout .note { background: var(--surface-2); border-radius: 14px; padding: 10px 14px; font-weight: 600; min-height: 2.8em; }
-.readout .note strong { color: var(--tomato); }
-.frac-line { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.pz-side { display: flex; flex-direction: column; gap: 16px; }
+.cut { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 800; color: var(--muted); }
+.answer { display: flex; align-items: center; gap: 20px; background: var(--surface-2); border-radius: 20px; padding: 16px 20px; }
+.answer .frac { font-size: clamp(3.2rem, 8vw, 4.4rem); color: var(--tomato); }
+.answer .say { font-family: var(--display); font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+.answer .count { color: var(--muted); font-weight: 700; }
+.note { font-weight: 600; min-height: 3em; }
+.note strong { color: var(--tomato); }
 
 /* wall */
-.wall { position: relative; display: flex; flex-direction: column; gap: 4px; }
-.wall-row { display: grid; grid-template-columns: 3.2em 1fr; gap: 8px; align-items: center; }
-.wall-row .rl { font-family: var(--display); font-weight: 600; color: var(--muted); font-size: 0.85rem; text-align: right; white-space: nowrap; }
-.bricks { display: flex; gap: 3px; position: relative; }
-.brick { flex: 1 1 0; min-width: 0; height: 34px; border-radius: 6px; border: 0; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line); font-family: var(--display); font-weight: 600; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; padding: 0; transition: background .15s; color: var(--muted); overflow: hidden; }
-.brick:hover { box-shadow: inset 0 0 0 2px var(--ink); }
-.brick.on { color: #fff; box-shadow: none; }
-.brick.eq { color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
-.wall-line { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--ink); border-radius: 2px; pointer-events: none; transition: left .25s ease; }
+#tab-wall { --accent: var(--mint); }
 .wall-area { position: relative; }
-.wall-overlay { position: absolute; top: 0; bottom: 0; left: calc(3.2em + 8px); right: 0; pointer-events: none; }
-.eq-list { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; min-height: 70px; }
-.eq-chip { background: var(--surface-2); border: 2px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 1.4rem; }
-.eq-eq { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--muted); }
-@media (max-width: 520px) { .brick { height: 28px; font-size: 0.62rem; } .wall-row { grid-template-columns: 2.6em 1fr; } .wall-overlay { left: calc(2.6em + 8px); } }
+.wall { display: flex; flex-direction: column; gap: 5px; }
+.wall-row { display: grid; grid-template-columns: 3.6em 1fr; gap: 8px; align-items: center; }
+.wall-row .rl { font-family: var(--display); font-weight: 600; color: var(--muted); font-size: 0.95rem; text-align: right; white-space: nowrap; }
+.wall-row.is-sel .rl { color: var(--ink); }
+.bricks { display: flex; gap: 3px; }
+.brick { flex: 1 1 0; min-width: 0; height: 36px; border-radius: 7px; border: 0; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line); font-family: var(--display); font-weight: 600; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; padding: 0; color: var(--muted); overflow: hidden; white-space: nowrap; transition: background .15s, transform .1s; }
+.brick:hover { box-shadow: inset 0 0 0 2px var(--muted); }
+.brick:active { transform: scale(.95); }
+.brick.on { color: var(--on-accent); box-shadow: none; }
+.brick.eq { opacity: .8; }
+.wall-overlay { position: absolute; top: 0; bottom: 0; left: calc(3.6em + 8px); right: 0; pointer-events: none; }
+.wall-line { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; transition: left .25s ease; }
+.eq-list { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
+.eq-chip { background: var(--surface-2); border-radius: 14px; padding: 8px 12px; font-size: 1.5rem; }
+.eq-eq { font-family: var(--display); font-weight: 700; font-size: 1.5rem; color: var(--muted); }
+.eq-msg { flex-basis: 100%; color: var(--muted); font-weight: 700; }
 
-/* bars (compare + chocolate) */
-.cmp { display: grid; grid-template-columns: 1fr; gap: 18px; }
+/* compare */
+#tab-compare { --accent: var(--grape); }
+.cmp { display: grid; gap: 16px; }
 .cmp-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
-.cmp-ctrl { display: grid; gap: 6px; justify-items: center; }
-.bar { display: flex; gap: 3px; height: 64px; background: var(--plate); border-radius: 10px; padding: 4px; }
-.bar i { flex: 1 1 0; border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); transition: background .2s; }
-.bar.a i.on { background: var(--grape); box-shadow: none; }
-.bar.b i.on { background: var(--berry); box-shadow: none; }
-.guess { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 8px 0 4px; }
-.guess .btn { font-family: var(--display); font-size: 1.1rem; min-width: 7.5em; }
-.verdict { text-align: center; font-family: var(--display); font-weight: 600; font-size: 1.3rem; min-height: 2.2em; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.fed { display: grid; justify-items: center; gap: 4px; padding: 8px; border-radius: 18px; background: var(--surface-2); }
+.fed .stepper { background: var(--surface); }
+.fed hr { width: 70%; border: 0; height: 4px; border-radius: 2px; margin: 2px 0; }
+.fed.a hr { background: var(--grape); } .fed.b hr { background: var(--berry); }
+.bar { display: flex; gap: 3px; height: 72px; background: var(--plate); border-radius: 12px; padding: 4px; }
+.bar i { flex: 1 1 0; border-radius: 8px; background: var(--surface); transition: background .2s; }
+.bar.a i.on { background: var(--grape); }
+.bar.b i.on { background: var(--berry); }
+.guess { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.guess .btn { font-family: var(--display); font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; }
+.guess .btn .frac { font-size: 1.3rem; }
+.guess .btn.right { background: var(--good); border-color: var(--good); color: var(--on-accent); }
+.verdict { text-align: center; font-family: var(--display); font-weight: 600; font-size: 1.25rem; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.verdict:empty { display: none; }
+.verdict .frac { font-size: 2rem; }
 .verdict.good { color: var(--good); } .verdict.bad { color: var(--bad); }
-@media (max-width: 520px) { .cmp-item { grid-template-columns: 1fr; } .cmp-ctrl { grid-auto-flow: column; justify-content: start; align-items: center; } }
 
-/* chocolate challenge */
-.q-card { display: grid; gap: 18px; justify-items: center; text-align: center; }
-.q-text { font-family: var(--display); font-weight: 600; font-size: clamp(1.3rem, 3.4vw, 1.7rem); max-width: 30ch; }
+/* quiz */
+#tab-quiz { --accent: var(--choc-hi); }
+.q-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.streak { display: flex; gap: 4px; align-items: center; }
+.streak svg { width: 24px; height: 24px; fill: var(--line); transition: fill .2s; }
+.streak svg.lit { fill: var(--sun); animation: pop .4s ease; }
+@keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.3); } to { transform: scale(1); } }
+.q-card { display: grid; gap: 18px; justify-items: center; text-align: center; padding-top: 6px; }
+.q-text { font-family: var(--display); font-weight: 600; font-size: clamp(1.3rem, 3.4vw, 1.65rem); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; max-width: 32ch; line-height: 1.25; }
+.q-text .frac { font-size: 2.3rem; color: var(--choc-hi); }
 .choc { display: grid; gap: 4px; padding: 8px; background: var(--choc); border-radius: 12px; box-shadow: 0 6px 0 rgba(0,0,0,.18); width: min(100%, 520px); }
 .choc button { aspect-ratio: 1.25; border: 0; border-radius: 6px; background: var(--choc-hi); box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), inset 0 3px 0 rgba(255,255,255,.18); padding: 0; transition: transform .12s, background .15s; }
-.choc button.gone { background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.45); }
-.choc.paint button { background: var(--plate); box-shadow: inset 0 0 0 2px var(--line); }
+.choc button.gone { background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.4); }
 .choc.paint { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line); }
+.choc.paint button { background: var(--plate); box-shadow: inset 0 0 0 2px var(--line); }
 .choc.paint button.filled { background: var(--choc-hi); box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), inset 0 3px 0 rgba(255,255,255,.18); }
-.choc button:hover { transform: scale(1.04); }
-.choc.locked button { cursor: default; } .choc.locked button:hover { transform: none; }
+.choc:not(.locked) button:hover { transform: scale(1.04); }
+.choc.locked button { cursor: default; }
 .options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(100%, 520px); }
-.options .btn { padding: 12px 6px; font-size: 1.6rem; }
-.options .btn.right { background: var(--good); color: #fff; border-color: var(--good); }
+.options .btn { padding: 12px 6px; font-size: 1.7rem; }
+.options .btn.right { background: var(--good); color: var(--on-accent); border-color: var(--good); }
 .options .btn.wrong { background: var(--surface-2); color: var(--muted); text-decoration: line-through; }
-.feedback { min-height: 3em; font-weight: 700; max-width: 46ch; }
+.q-actions { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.q-actions:empty, .feedback:empty { display: none; }
+.q-actions .btn { min-width: 10em; font-size: 1.05rem; }
+.counter { color: var(--muted); font-weight: 700; }
+.feedback { min-height: 1.5em; font-weight: 700; max-width: 46ch; }
 .feedback.good { color: var(--good); } .feedback.bad { color: var(--bad); }
-.streak { display: flex; gap: 4px; justify-content: center; min-height: 26px; }
-.streak span { font-size: 1.3rem; color: var(--sun); animation: pop .4s ease; }
-@keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.3); } to { transform: scale(1); } }
-@media (max-width: 520px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; width: 100%; height: 100%; }
+
+/* tablet / phone */
+@media (max-width: 760px) {
+  .pizza-grid { grid-template-columns: 1fr; gap: 18px; }
+  .pizza-box { max-width: 300px; }
+  .station-head p { font-size: 0.95rem; }
+}
+@media (max-width: 640px) {
+  .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .brand svg { width: 36px; height: 36px; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; border-radius: 20px 20px 0 0; border-width: 2px 0 0; gap: 4px;
+    padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    box-shadow: 0 -6px 20px rgba(0,0,0,.08); }
+  .tab { flex-direction: column; gap: 2px; font-size: 0.8rem; padding: 7px 2px; }
+  .tab .long { display: none; } .tab .short { display: inline; }
+  .station { border-radius: 20px; }
+  .pizza-box { max-width: 210px; }
+  .station-head { margin-bottom: 12px; }
+  .answer { padding: 12px 16px; gap: 16px; }
+  .wall-row { grid-template-columns: 2.4em 1fr; gap: 6px; }
+  .wall-overlay { left: calc(2.4em + 6px); }
+  .brick { height: 30px; }
+  .bricks.many .brick { font-size: 0; }
+  .cmp-item { gap: 10px; }
+  .fed .stepper button { width: 34px; height: 34px; }
+  .bar { height: 64px; }
+  .guess { grid-template-columns: 1fr; }
+  .guess .btn { min-height: 52px; }
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top">
     <div class="brand">
       <svg viewBox="-50 -50 100 100" aria-hidden="true">
         <circle r="46" fill="var(--crust)" stroke="var(--crust-edge)" stroke-width="3"/>
-        <circle r="38" fill="var(--cheese)"/>
-        <path d="M0 0 L0 -38 A38 38 0 0 1 38 0 Z" fill="var(--tomato)"/>
-        <circle cx="16" cy="-16" r="6" fill="var(--surface)" opacity=".7"/>
-        <line x1="0" y1="0" x2="0" y2="-46" stroke="var(--crust-edge)" stroke-width="3"/>
-        <line x1="0" y1="0" x2="46" y2="0" stroke="var(--crust-edge)" stroke-width="3"/>
-        <line x1="0" y1="0" x2="0" y2="46" stroke="var(--crust-edge)" stroke-width="3"/>
-        <line x1="0" y1="0" x2="-46" y2="0" stroke="var(--crust-edge)" stroke-width="3"/>
+        <circle r="38" fill="var(--dough)"/>
+        <path d="M0 0 L0 -38 A38 38 0 0 1 38 0 Z" fill="var(--cheese)"/>
+        <circle cx="17" cy="-17" r="7" fill="var(--pep)"/>
+        <path d="M0 -46V46M-46 0H46" stroke="var(--crust-edge)" stroke-width="3"/>
       </svg>
-      <div>
-        <h1>Fraction Kitchen</h1>
-        <p>Slice it, share it, compare it.</p>
-      </div>
+      <h1>Fraction Kitchen</h1>
     </div>
     <div class="top-tools">
-      <span class="pill" title="Stars earned in the Chocolate Challenge"><span class="star">★</span><span id="starCount">0</span></span>
-      <button class="icon-btn" id="soundBtn" aria-pressed="true">Sound on</button>
+      <span class="stars" title="Stars earned in the Chocolate Challenge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg><span id="starCount">0</span><span style="position:absolute;left:-9999px">stars</span></span>
+      <button class="round-btn" id="soundBtn" aria-pressed="true" aria-label="Sound" title="Sound on or off"></button>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="pizza" aria-selected="true"><i class="dot" style="background:var(--tomato)"></i><b>Pizza Maker</b><span>What is a fraction?</span></button>
-    <button class="tab" role="tab" data-tab="wall" aria-selected="false"><i class="dot" style="background:var(--mint)"></i><b>Fraction Wall</b><span>Find matching fractions</span></button>
-    <button class="tab" role="tab" data-tab="compare" aria-selected="false"><i class="dot" style="background:var(--grape)"></i><b>Which is Bigger?</b><span>Compare two fractions</span></button>
-    <button class="tab" role="tab" data-tab="quiz" aria-selected="false"><i class="dot" style="background:var(--choc-hi)"></i><b>Chocolate Challenge</b><span>Earn stars</span></button>
+  <nav class="tabs" role="tablist" aria-label="Activities">
+    <button class="tab" role="tab" data-tab="pizza" style="--tc:var(--tomato)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 .01 0zm0 2.2a7.8 7.8 0 1 1-.01 0z"/><path d="M12 12V4.2A7.8 7.8 0 0 1 19.8 12z"/></svg>
+      <span class="long">Pizza Maker</span><span class="short">Pizza</span></button>
+    <button class="tab" role="tab" data-tab="wall" style="--tc:var(--mint)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1.5"/><rect x="2" y="9.5" width="9.5" height="5" rx="1.5"/><rect x="12.5" y="9.5" width="9.5" height="5" rx="1.5"/><rect x="2" y="16" width="6" height="5" rx="1.5"/><rect x="9" y="16" width="6" height="5" rx="1.5"/><rect x="16" y="16" width="6" height="5" rx="1.5"/></svg>
+      <span class="long">Fraction Wall</span><span class="short">Wall</span></button>
+    <button class="tab" role="tab" data-tab="compare" style="--tc:var(--grape)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="13" height="6" rx="1.5"/><rect x="2" y="14" width="20" height="6" rx="1.5"/></svg>
+      <span class="long">Which is Bigger?</span><span class="short">Compare</span></button>
+    <button class="tab" role="tab" data-tab="quiz" style="--tc:var(--choc-hi)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM4.8 5.8v5.3h4.3V5.8zm6.1 0v5.3h4.3V5.8zm-6.1 7.1v5.3h4.3v-5.3zm6.1 0v5.3h4.3v-5.3zm6.1 0v5.3h2.2v-5.3z" fill-rule="evenodd"/></svg>
+      <span class="long">Chocolate Challenge</span><span class="short">Quiz</span></button>
   </nav>
 
   <!-- PIZZA -->
-  <section class="station" id="tab-pizza">
-    <div class="station-head">
-      <div>
-        <h2>Pizza Maker</h2>
-        <p>Choose how many equal slices to cut, then tap slices to add toppings. The bottom number counts all the slices. The top number counts the slices with toppings.</p>
-      </div>
-    </div>
+  <section class="station" id="tab-pizza" role="tabpanel">
+    <div class="station-head"><div>
+      <h2>Pizza Maker</h2>
+      <p>Cut the pizza, then tap slices to add toppings.</p>
+    </div></div>
     <div class="pizza-grid">
       <div class="pizza-box"><svg id="pizza" viewBox="-112 -112 224 224" role="group" aria-label="Pizza"></svg></div>
-      <div class="readout">
-        <div>
-          <div class="label">Number of slices</div>
-          <div class="row" style="margin-top:6px">
-            <div class="stepper"><button id="pzMinus" aria-label="Fewer slices">−</button><output id="pzD">8</output><button id="pzPlus" aria-label="More slices">+</button></div>
-            <button class="btn" id="pzAll">Top them all</button>
-            <button class="btn" id="pzClear">Clear</button>
-          </div>
+      <div class="pz-side">
+        <div class="cut">Cut into
+          <div class="stepper"><button id="pzMinus" aria-label="Fewer slices">−</button><output id="pzD">8</output><button id="pzPlus" aria-label="More slices">+</button></div>
+          equal slices
         </div>
-        <div class="frac-line">
-          <span class="big-frac frac" id="pzFrac"><span>0</span><span>8</span></span>
+        <div class="answer">
+          <span class="frac" id="pzFrac"><span>0</span><span>8</span></span>
           <div>
             <div class="say" id="pzSay">zero eighths</div>
-            <div style="color:var(--muted);font-weight:600" id="pzCount">0 out of 8 slices have toppings</div>
+            <div class="count" id="pzCount">0 out of 8 slices have toppings</div>
           </div>
         </div>
-        <div class="note" id="pzNote">Tap a slice to add pepperoni.</div>
+        <div class="note" id="pzNote"></div>
+        <div class="row">
+          <button class="btn" id="pzAll">Top every slice</button>
+          <button class="btn" id="pzClear">Clear toppings</button>
+        </div>
       </div>
     </div>
-    <div class="talk"><b>Talk about it:</b> Why must the slices be the same size? If you cut the pizza into more slices, does each slice get bigger or smaller? Can you make a pizza that is half topped in two different ways?</div>
+    <details class="grownups"><summary>For grown-ups: things to ask</summary>
+      <p>Why must the slices be the same size? If you cut the pizza into more slices, does each slice get bigger or smaller? Can you make a pizza that is half topped in two different ways? The bottom number counts all the slices; the top number counts the slices with toppings.</p>
+    </details>
   </section>
 
   <!-- WALL -->
-  <section class="station" id="tab-wall" hidden>
-    <div class="station-head">
-      <div>
-        <h2>Fraction Wall</h2>
-        <p>Every row is one whole bar, cut into equal pieces. Tap a brick to colour in up to that point. Rows that end at exactly the same line show fractions that are worth the same amount.</p>
-      </div>
-    </div>
+  <section class="station" id="tab-wall" role="tabpanel" hidden>
+    <div class="station-head"><div>
+      <h2>Fraction Wall</h2>
+      <p>Tap any brick. Rows that reach the same line are equal.</p>
+    </div></div>
     <div class="wall-area">
       <div class="wall" id="wall"></div>
-      <div class="wall-overlay"><div class="wall-line" id="wallLine" hidden></div></div>
+      <div class="wall-overlay"><div class="wall-line" id="wallLine"></div></div>
     </div>
     <div class="eq-list" id="eqList"></div>
-    <div class="talk"><b>Talk about it:</b> How many sixths make one half? Look at the numbers in the fractions that match: what do you notice about the top and bottom numbers?</div>
+    <details class="grownups"><summary>For grown-ups: things to ask</summary>
+      <p>Every row is one whole, cut into equal pieces. How many sixths make one half? Look at the fractions that match: what do you notice about the top and bottom numbers? (They are both multiplied by the same number.)</p>
+    </details>
   </section>
 
   <!-- COMPARE -->
-  <section class="station" id="tab-compare" hidden>
+  <section class="station" id="tab-compare" role="tabpanel" hidden>
     <div class="station-head">
       <div>
         <h2>Which is Bigger?</h2>
-        <p>Set up two fractions, look at the bars, then make your guess.</p>
+        <p>Make two fractions, then guess.</p>
       </div>
       <button class="btn" id="cmpNew">New pair</button>
     </div>
     <div class="cmp">
       <div class="cmp-item">
-        <div class="cmp-ctrl">
-          <div class="stepper"><button data-f="a" data-k="n" data-v="-1" aria-label="Top number down">−</button><output id="aN">1</output><button data-f="a" data-k="n" data-v="1" aria-label="Top number up">+</button></div>
-          <div class="stepper"><button data-f="a" data-k="d" data-v="-1" aria-label="Bottom number down">−</button><output id="aD">2</output><button data-f="a" data-k="d" data-v="1" aria-label="Bottom number up">+</button></div>
+        <div class="fed a">
+          <div class="stepper"><button data-f="a" data-k="n" data-v="-1" aria-label="Purple top number down">−</button><output id="aN">1</output><button data-f="a" data-k="n" data-v="1" aria-label="Purple top number up">+</button></div>
+          <hr>
+          <div class="stepper"><button data-f="a" data-k="d" data-v="-1" aria-label="Purple bottom number down">−</button><output id="aD">2</output><button data-f="a" data-k="d" data-v="1" aria-label="Purple bottom number up">+</button></div>
         </div>
         <div class="bar a" id="barA"></div>
       </div>
       <div class="cmp-item">
-        <div class="cmp-ctrl">
-          <div class="stepper"><button data-f="b" data-k="n" data-v="-1" aria-label="Top number down">−</button><output id="bN">2</output><button data-f="b" data-k="n" data-v="1" aria-label="Top number up">+</button></div>
-          <div class="stepper"><button data-f="b" data-k="d" data-v="-1" aria-label="Bottom number down">−</button><output id="bD">5</output><button data-f="b" data-k="d" data-v="1" aria-label="Bottom number up">+</button></div>
+        <div class="fed b">
+          <div class="stepper"><button data-f="b" data-k="n" data-v="-1" aria-label="Pink top number down">−</button><output id="bN">2</output><button data-f="b" data-k="n" data-v="1" aria-label="Pink top number up">+</button></div>
+          <hr>
+          <div class="stepper"><button data-f="b" data-k="d" data-v="-1" aria-label="Pink bottom number down">−</button><output id="bD">5</output><button data-f="b" data-k="d" data-v="1" aria-label="Pink bottom number up">+</button></div>
         </div>
         <div class="bar b" id="barB"></div>
       </div>
     </div>
     <div class="guess" id="guess">
       <button class="btn" data-g="1"></button>
-      <button class="btn" data-g="0">They are equal</button>
+      <button class="btn" data-g="0">They're equal</button>
       <button class="btn" data-g="-1"></button>
     </div>
-    <div class="verdict" id="verdict"></div>
-    <div class="talk"><b>Talk about it:</b> When the bottom numbers are the same, how can you tell which is bigger? When the top numbers are the same, which one wins: the bigger bottom number or the smaller one? Why?</div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <details class="grownups"><summary>For grown-ups: things to ask</summary>
+      <p>When the bottom numbers are the same, how can you tell which is bigger? When the top numbers are the same, which wins: the bigger bottom number or the smaller one? Why? Try 2/4 and 1/2 to find two that are equal.</p>
+    </details>
   </section>
 
   <!-- QUIZ -->
-  <section class="station" id="tab-quiz" hidden>
-    <div class="station-head">
-      <div>
-        <h2>Chocolate Challenge</h2>
-        <p>Get it right first time to earn a star. Five in a row earns a celebration.</p>
-      </div>
-      <button class="btn" id="qSkip">Skip question</button>
+  <section class="station" id="tab-quiz" role="tabpanel" hidden>
+    <div class="q-top">
+      <h2 style="font-size:clamp(1.35rem,3vw,1.75rem);font-weight:600">Chocolate Challenge</h2>
+      <div class="streak" id="streak" title="Five right in a row for a celebration" aria-label="Streak"></div>
     </div>
     <div class="q-card">
-      <div class="streak" id="streak" aria-label="Current streak"></div>
       <div class="q-text" id="qText"></div>
       <div class="choc" id="choc"></div>
       <div class="options" id="options"></div>
-      <div class="row" id="qActions" style="justify-content:center"></div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="q-actions" id="qActions"></div>
+      <button class="link-btn" id="qSkip">Skip this one</button>
     </div>
-    <div class="talk"><b>Talk about it:</b> When a question asks for a half of a 6-piece bar, how many pieces is that? Ask her to explain how she worked it out before she taps Check.</div>
+    <details class="grownups"><summary>For grown-ups: things to ask</summary>
+      <p>A star is earned for each question right first time; five in a row earns a celebration. When a question asks for a half of an 8-piece bar, how many pieces is that? Ask her to explain how she worked it out before she taps Check.</p>
+    </details>
   </section>
 </div>
 
@@ -308,23 +370,30 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
   const ORD = {2:['half','halves'],3:['third','thirds'],4:['quarter','quarters'],5:['fifth','fifths'],6:['sixth','sixths'],7:['seventh','sevenths'],8:['eighth','eighths'],9:['ninth','ninths'],10:['tenth','tenths'],11:['eleventh','elevenths'],12:['twelfth','twelfths']};
   const words = (n, d) => d === 1 ? (n === 1 ? 'one whole' : NUM[n] + ' wholes') : NUM[n] + ' ' + (n === 1 ? ORD[d][0] : ORD[d][1]);
   const gcd = (a, b) => b ? gcd(b, a % b) : a;
-  const frac = (n, d, cls = '') => `<span class="frac ${cls}"><span>${n}</span><span>${d}</span></span>`;
+  const frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+  const ifrac = (n, d) => `<span class="ifrac"><sup>${n}</sup>⁄<sub>${d}</sub></span>`;
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STAR = '<path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/>';
 
   /* ---------- sound ---------- */
   let soundOn = store.get('fk-sound', true), ac = null;
   const soundBtn = $('#soundBtn');
-  const paintSound = () => { soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', soundOn); };
+  const paintSound = () => {
+    soundBtn.setAttribute('aria-pressed', soundOn);
+    soundBtn.setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off');
+    soundBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${soundOn ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+  };
   paintSound();
-  soundBtn.onclick = () => { soundOn = !soundOn; store.set('fk-sound', soundOn); paintSound(); };
+  soundBtn.onclick = () => { soundOn = !soundOn; store.set('fk-sound', soundOn); paintSound(); if (soundOn) sfx.tap(); };
   function tone(freqs, dur = 0.12, type = 'triangle', gap = 0.09) {
     if (!soundOn) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
       freqs.forEach((f, i) => {
         const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * gap;
         o.type = type; o.frequency.value = f;
@@ -354,16 +423,17 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
 
   /* ---------- tabs ---------- */
   function showTab(name) {
+    if (!$('#tab-' + name)) name = 'pizza';
     $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name));
     $$('.station').forEach(s => s.hidden = s.id !== 'tab-' + name);
     store.set('fk-tab', name);
+    if (name === 'wall') placeLine();
   }
-  $$('.tab').forEach(t => t.onclick = () => showTab(t.dataset.tab));
-  showTab(store.get('fk-tab', 'pizza'));
+  $$('.tab').forEach(t => t.onclick = () => { sfx.tap(); showTab(t.dataset.tab); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
   /* ---------- PIZZA ---------- */
-  const pz = { d: 8, on: new Set() };
-  const R = 100, IN = 88;
+  const pz = { d: 8, on: new Set([0, 1, 2]) };
+  const R = 100, IN = 86;
   const pt = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
   function wedge(i, d, r) {
     if (d === 1) return `M ${-r} 0 A ${r} ${r} 0 1 1 ${r} 0 A ${r} ${r} 0 1 1 ${-r} 0 Z`;
@@ -373,19 +443,20 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
   }
   function renderPizza() {
     const { d, on } = pz, svg = $('#pizza');
-    let h = `<circle r="${R + 8}" fill="var(--plate)"/>`;
+    let h = `<circle r="${R + 9}" fill="var(--plate)"/>`;
     for (let i = 0; i < d; i++) {
       const mid = -Math.PI / 2 + (i + .5) * 2 * Math.PI / d;
       const lit = on.has(i);
       let tops = '';
       if (lit) {
-        const spots = d <= 3 ? [[.35, -.35], [.6, .15], [.72, -.15], [.45, .3]] : d <= 6 ? [[.42, 0], [.7, -.12], [.7, .12]] : d <= 9 ? [[.5, 0], [.76, 0]] : [[.66, 0]];
+        const spots = d <= 2 ? [[.3, -.3], [.55, .2], [.72, -.15], [.42, .32], [.7, .32]] : d <= 3 ? [[.35, -.3], [.6, .15], [.72, -.2], [.45, .3]] : d <= 6 ? [[.42, 0], [.7, -.14], [.7, .14]] : d <= 9 ? [[.48, 0], [.76, 0]] : [[.66, 0]];
         const pr = d <= 6 ? 11 : d <= 9 ? 9 : 7.5;
-        tops = spots.map(([rf, off]) => { const span = 2 * Math.PI / d; const [x, y] = pt(mid + off * span, rf * IN); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${pr}" fill="var(--tomato)" stroke="rgba(0,0,0,.15)" stroke-width="1.5"/><circle cx="${(x - pr * .3).toFixed(1)}" cy="${(y - pr * .3).toFixed(1)}" r="${(pr * .28).toFixed(1)}" fill="rgba(255,255,255,.35)"/>`; }).join('');
+        const span = 2 * Math.PI / d;
+        tops = spots.map(([rf, off]) => { const [x, y] = pt(mid + off * span, rf * IN); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${pr}" fill="var(--pep)"/><circle cx="${(x - pr * .3).toFixed(1)}" cy="${(y - pr * .3).toFixed(1)}" r="${(pr * .26).toFixed(1)}" fill="rgba(255,255,255,.3)"/>`; }).join('');
       }
       h += `<g class="slice" data-i="${i}" tabindex="0" role="button" aria-pressed="${lit}" aria-label="Slice ${i + 1}${lit ? ', has toppings' : ''}">
         <path class="base" d="${wedge(i, d, R)}" fill="var(--crust)" stroke="var(--crust-edge)" stroke-width="2.5"/>
-        <path d="${wedge(i, d, IN)}" fill="${lit ? 'var(--cheese)' : 'var(--cheese)'}" opacity="${lit ? 1 : .55}"/>
+        ${lit ? `<path d="${wedge(i, d, IN + 2)}" fill="var(--tomato)"/><path d="${wedge(i, d, IN - 5)}" fill="var(--cheese)"/>` : `<path d="${wedge(i, d, IN)}" fill="var(--dough)"/>`}
         ${tops}
       </g>`;
     }
@@ -400,56 +471,56 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
     $('#pzD').textContent = d;
     $('#pzFrac').innerHTML = `<span>${n}</span><span>${d}</span>`;
     $('#pzSay').textContent = words(n, d);
-    $('#pzCount').textContent = `${n} out of ${d} slice${d === 1 ? '' : 's'} ${n === 1 ? 'has' : 'have'} toppings`;
+    $('#pzCount').textContent = `${n} of ${d} slice${d === 1 ? '' : 's'} topped`;
     const g = gcd(n, d);
     let note;
-    if (n === 0) note = 'Tap a slice to add pepperoni.';
-    else if (n === d) note = `<strong>A whole pizza!</strong> ${frac(n, d)} is the same as 1 whole.`;
-    else if (g > 1) note = `<strong>Same amount:</strong> ${frac(n, d)} is the same as ${frac(n / g, d / g)}, ${words(n / g, d / g)}. ${frac(d - n, d)} is still plain.`;
-    else note = `${frac(d - n, d)} of the pizza is still plain. Together that makes ${frac(d, d)}, the whole pizza.`;
+    if (n === 0) note = 'Tap a slice on the pizza to add pepperoni.';
+    else if (n === d) note = `<strong>A whole pizza!</strong> ${ifrac(n, d)} is the same as 1 whole.`;
+    else if (g > 1) note = `<strong>Same amount:</strong> ${ifrac(n, d)} is the same as ${ifrac(n / g, d / g)}, or ${words(n / g, d / g)}.`;
+    else note = `${ifrac(d - n, d)} of the pizza is still plain. ${ifrac(n, d)} and ${ifrac(d - n, d)} make ${ifrac(d, d)}, the whole pizza.`;
     $('#pzNote').innerHTML = note;
+    $('#pzMinus').disabled = d <= 1; $('#pzPlus').disabled = d >= 12;
   }
   const setD = d => { pz.d = Math.max(1, Math.min(12, d)); pz.on = new Set([...pz.on].filter(i => i < pz.d)); sfx.tap(); renderPizza(); };
   $('#pzMinus').onclick = () => setD(pz.d - 1);
   $('#pzPlus').onclick = () => setD(pz.d + 1);
   $('#pzClear').onclick = () => { pz.on.clear(); sfx.untap(); renderPizza(); };
   $('#pzAll').onclick = () => { for (let i = 0; i < pz.d; i++) pz.on.add(i); sfx.good(); renderPizza(); };
-  pz.on = new Set([0, 1, 2]);
   renderPizza();
 
   /* ---------- WALL ---------- */
   const ROWS = [1, 2, 3, 4, 5, 6, 8, 10, 12];
   const rowCol = ['--ink', '--tomato', '--sun', '--mint', '--sky', '--grape', '--berry', '--choc-hi', '--crust-edge'];
   let sel = { d: 2, k: 1 };
-  function renderWall() {
-    const w = $('#wall'); let h = '';
-    const v = sel ? sel.k / sel.d : null;
+  function placeLine() { $('#wallLine').style.left = (sel.k / sel.d * 100).toFixed(3) + '%'; }
+  function renderWall(quiet) {
+    let h = '';
     ROWS.forEach((d, r) => {
-      const isSel = sel && sel.d === d;
-      const eqK = sel && !isSel && (sel.k * d) % sel.d === 0 ? sel.k * d / sel.d : 0;
-      h += `<div class="wall-row"><span class="rl">${d === 1 ? '1 whole' : frac(1, d)}</span><div class="bricks">`;
+      const isSel = sel.d === d;
+      const eqK = !isSel && (sel.k * d) % sel.d === 0 ? sel.k * d / sel.d : 0;
+      h += `<div class="wall-row ${isSel ? 'is-sel' : ''}"><span class="rl">${d === 1 ? '1' : ifrac(1, d)}</span><div class="bricks ${d >= 8 ? 'many' : ''}">`;
       for (let j = 0; j < d; j++) {
         const on = isSel && j < sel.k, eq = eqK && j < eqK;
-        const style = on || eq ? `style="background:var(${rowCol[r]})${eq ? ';opacity:.85' : ''}"` : '';
-        h += `<button class="brick ${on ? 'on' : ''} ${eq ? 'on eq' : ''}" data-d="${d}" data-k="${j + 1}" ${style} aria-label="${words(j + 1, d)}">${d === 1 ? '1' : `1/${d}`}</button>`;
+        const style = on || eq ? `style="background:var(${rowCol[r]})"` : '';
+        h += `<button class="brick ${on || eq ? 'on' : ''} ${eq ? 'eq' : ''}" data-d="${d}" data-k="${j + 1}" ${style} aria-label="${words(j + 1, d)}">${d === 1 ? '1 whole' : `1/${d}`}</button>`;
       }
       h += '</div></div>';
     });
-    w.innerHTML = h;
-    $$('.brick', w).forEach(b => b.onclick = () => { sel = { d: +b.dataset.d, k: +b.dataset.k }; sfx.tap(); renderWall(); });
-    const line = $('#wallLine');
-    line.hidden = !sel; if (sel) line.style.left = `calc(${(v * 100).toFixed(3)}% - 1.5px)`;
+    $('#wall').innerHTML = h;
+    $$('.brick').forEach(b => b.onclick = () => { sel = { d: +b.dataset.d, k: +b.dataset.k }; renderWall(); });
+    placeLine();
     const eqs = ROWS.filter(d => (sel.k * d) % sel.d === 0).map(d => [sel.k * d / sel.d, d]);
     const list = $('#eqList');
     if (eqs.length > 1) {
       list.innerHTML = eqs.map(([n, d]) => `<span class="eq-chip">${frac(n, d)}</span>`).join('<span class="eq-eq">=</span>') +
-        `<span style="color:var(--muted);font-weight:700;flex-basis:100%">These fractions all cover the same amount of the bar.</span>`;
-      if (eqs.length > 2) sfx.good();
+        `<span class="eq-msg">These all cover the same amount of the wall.</span>`;
+      if (!quiet) sfx.good();
     } else {
-      list.innerHTML = `<span class="eq-chip">${frac(sel.k, sel.d)}</span><span style="color:var(--muted);font-weight:700">No other row ends exactly on this line. Try another brick.</span>`;
+      list.innerHTML = `<span class="eq-chip">${frac(sel.k, sel.d)}</span><span class="eq-msg">No other row ends on this line. Try another brick.</span>`;
+      if (!quiet) sfx.tap();
     }
   }
-  renderWall();
+  renderWall(true);
 
   /* ---------- COMPARE ---------- */
   const cf = { a: { n: 1, d: 2 }, b: { n: 2, d: 5 } };
@@ -459,10 +530,10 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
     const g = $$('#guess .btn');
     g[0].innerHTML = `${frac(cf.a.n, cf.a.d)} is bigger`;
     g[2].innerHTML = `${frac(cf.b.n, cf.b.d)} is bigger`;
-    g.forEach(b => b.disabled = false);
+    g.forEach(b => { b.disabled = false; b.classList.remove('right'); });
     $('#verdict').className = 'verdict'; $('#verdict').innerHTML = '';
   }
-  $$('#tab-compare .stepper button').forEach(b => b.onclick = () => {
+  $$('.fed button').forEach(b => b.onclick = () => {
     const f = cf[b.dataset.f], k = b.dataset.k, v = +b.dataset.v;
     if (k === 'd') { f.d = Math.max(1, Math.min(12, f.d + v)); f.n = Math.min(f.n, f.d); }
     else f.n = Math.max(0, Math.min(f.d, f.n + v));
@@ -471,17 +542,18 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
   $$('#guess .btn').forEach(b => b.onclick = () => {
     const diff = cf.a.n * cf.b.d - cf.b.n * cf.a.d, truth = Math.sign(diff), g = +b.dataset.g;
     const sym = truth > 0 ? '>' : truth < 0 ? '<' : '=';
-    const out = `${frac(cf.a.n, cf.a.d, 'mid-frac')}<span style="font-size:2rem">${sym}</span>${frac(cf.b.n, cf.b.d, 'mid-frac')}`;
     const v = $('#verdict');
-    if (g === truth) { v.className = 'verdict good'; v.innerHTML = `Yes! ${out}`; sfx.good(); confetti(60); $$('#guess .btn').forEach(x => x.disabled = true); }
-    else { v.className = 'verdict bad'; v.innerHTML = 'Not quite. Look closely at how far each bar is coloured, then try again.'; sfx.bad(); b.disabled = true; }
+    if (g === truth) {
+      v.className = 'verdict good'; v.innerHTML = `Yes! ${frac(cf.a.n, cf.a.d)}<span style="font-size:2rem">${sym}</span>${frac(cf.b.n, cf.b.d)}`;
+      sfx.good(); confetti(60); b.classList.add('right'); $$('#guess .btn').forEach(x => x.disabled = x !== b);
+    } else { v.className = 'verdict bad'; v.textContent = 'Not quite. Look at how far along each bar the colour reaches.'; sfx.bad(); b.disabled = true; }
   });
   $('#cmpNew').onclick = () => {
     const mode = rand(0, 3);
-    if (mode === 0) { const d = rand(3, 10); let n1 = rand(1, d - 1), n2 = rand(1, d - 1); cf.a = { n: n1, d }; cf.b = { n: n2, d }; }
+    if (mode === 0) { const d = rand(3, 10); cf.a = { n: rand(1, d - 1), d }; cf.b = { n: rand(1, d - 1), d }; }
     else if (mode === 1) { const n = rand(1, 3); cf.a = { n, d: rand(n + 1, 8) }; cf.b = { n, d: rand(n + 1, 12) }; }
-    else if (mode === 2) { const d = pick([2, 3, 4, 5, 6]), k = pick([2, 3]); const n = rand(1, d - 1); cf.a = { n, d }; cf.b = { n: n * k, d: d * k > 12 ? d * 2 : d * k }; if (cf.b.d === d * 2) cf.b.n = n * 2; }
-    else { cf.a = { n: rand(1, 5), d: rand(6, 12) }; cf.b = { n: rand(1, 5), d: rand(6, 12) }; cf.a.n = Math.min(cf.a.n, cf.a.d); cf.b.n = Math.min(cf.b.n, cf.b.d); }
+    else if (mode === 2) { const d = pick([2, 3, 4, 5, 6]), k = d * 3 <= 12 ? pick([2, 3]) : 2, n = rand(1, d - 1); cf.a = { n, d }; cf.b = { n: n * k, d: d * k }; }
+    else { cf.a = { n: rand(1, 5), d: rand(6, 12) }; cf.b = { n: rand(1, 5), d: rand(6, 12) }; }
     if (Math.random() < .5) [cf.a, cf.b] = [cf.b, cf.a];
     sfx.tap(); renderCompare();
   };
@@ -489,30 +561,32 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
 
   /* ---------- CHOCOLATE CHALLENGE ---------- */
   let stars = store.get('fk-stars', 0), streak = 0, q = null;
-  const paintStars = () => { $('#starCount').textContent = stars; store.set('fk-stars', stars); $('#streak').innerHTML = '★'.repeat(streak % 5 === 0 && streak ? 5 : streak % 5).split('').map(s => `<span>${s}</span>`).join(''); };
+  const paintStars = () => {
+    $('#starCount').textContent = stars; store.set('fk-stars', stars);
+    const lit = streak && streak % 5 === 0 ? 5 : streak % 5;
+    $('#streak').innerHTML = Array.from({ length: 5 }, (_, i) => `<svg viewBox="0 0 24 24" class="${i < lit ? 'lit' : ''}" aria-hidden="true">${STAR}</svg>`).join('');
+    $('#streak').setAttribute('aria-label', `${streak} right in a row`);
+  };
   const DENS = [2, 3, 4, 5, 6, 8, 10, 12];
-  const colsFor = p => p <= 6 ? p : p % 4 === 0 && p > 8 ? p / 2 : p % 2 === 0 ? p / 2 : p;
+  const colsFor = p => p <= 6 ? p : p % 2 === 0 ? p / 2 : p;
 
   function newQuestion() {
-    const type = Math.random() < .5 ? 'name' : 'paint';
-    if (type === 'name') {
-      const d = pick(DENS), n = rand(1, d - 1);
-      const correct = [n, d], val = n / d;
-      const cand = [[d - n, d], [n, d - n], [n + 1, d], [n - 1, d], [n, d + 2], [d, n], [n + 2, d]]
-        .filter(([a, b]) => a > 0 && b > 0 && a <= b && b <= 14 && Math.abs(a / b - val) > 1e-9);
-      const seen = new Set(); const opts = [];
+    if (Math.random() < .5) {
+      const d = pick(DENS), n = rand(1, d - 1), val = n / d;
+      const cand = [[d - n, d], [n, d - n], [n + 1, d], [n - 1, d], [n, d + 2], [n + 2, d]]
+        .filter(([a, b]) => a > 0 && b > 0 && a < b && b <= 14 && Math.abs(a / b - val) > 1e-9);
+      const seen = new Set(), opts = [];
       shuffle(cand).forEach(([a, b]) => { const key = (a / b).toFixed(6); if (!seen.has(key) && opts.length < 3) { seen.add(key); opts.push([a, b]); } });
-      while (opts.length < 3) { const b = pick(DENS), a = rand(1, b - 1); const key = (a / b).toFixed(6); if (!seen.has(key) && Math.abs(a / b - val) > 1e-9) { seen.add(key); opts.push([a, b]); } }
-      opts.push(correct);
-      q = { type, d, n, pieces: d, eaten: new Set(shuffle([...Array(d).keys()]).slice(0, n)), options: shuffle(opts), tries: 0, done: false };
+      while (opts.length < 3) { const b = pick(DENS), a = rand(1, b - 1), key = (a / b).toFixed(6); if (!seen.has(key) && Math.abs(a / b - val) > 1e-9) { seen.add(key); opts.push([a, b]); } }
+      opts.push([n, d]);
+      q = { type: 'name', d, n, pieces: d, eaten: new Set(shuffle([...Array(d).keys()]).slice(0, n)), options: shuffle(opts), tries: 0, done: false };
     } else {
-      let t, pieces;
+      let t;
       do { t = [rand(1, 5), pick([2, 3, 4, 5, 6, 8])]; } while (t[0] >= t[1]);
       const g = gcd(t[0], t[1]); t = [t[0] / g, t[1] / g];
       const ks = [1, 2, 3, 4].filter(k => t[1] * k <= 12 && t[1] * k >= 2);
       const k = Math.random() < .55 && ks.length > 1 ? pick(ks.slice(1)) : ks[0];
-      pieces = t[1] * k;
-      q = { type, t, pieces, filled: new Set(), tries: 0, done: false };
+      q = { type: 'paint', t, pieces: t[1] * k, filled: new Set(), tries: 0, done: false };
     }
     renderQuestion();
   }
@@ -521,8 +595,9 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
     const choc = $('#choc'), opt = $('#options'), act = $('#qActions'), fb = $('#feedback');
     choc.style.gridTemplateColumns = `repeat(${colsFor(q.pieces)}, minmax(0, 1fr))`;
     fb.className = 'feedback'; fb.innerHTML = '';
+    $('#qSkip').hidden = false;
     if (q.type === 'name') {
-      $('#qText').innerHTML = `Someone has eaten some of this chocolate bar. What fraction of the bar has been eaten?`;
+      $('#qText').innerHTML = `<span>Some of this bar has been eaten.</span><span>What fraction is gone?</span>`;
       choc.className = 'choc locked';
       choc.innerHTML = Array.from({ length: q.pieces }, (_, i) => `<button tabindex="-1" class="${q.eaten.has(i) ? 'gone' : ''}" aria-label="${q.eaten.has(i) ? 'eaten piece' : 'chocolate piece'}"></button>`).join('');
       opt.hidden = false;
@@ -531,17 +606,18 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
       act.innerHTML = '';
     } else {
       const [n, d] = q.t;
-      $('#qText').innerHTML = `Tap pieces to colour in ${frac(n, d, 'mid-frac')} of the chocolate bar.`;
+      $('#qText').innerHTML = `<span>Colour in</span>${frac(n, d)}<span>of the bar</span>`;
       choc.className = 'choc paint';
       choc.innerHTML = Array.from({ length: q.pieces }, (_, i) => `<button data-i="${i}" aria-pressed="false" aria-label="Piece ${i + 1}"></button>`).join('');
       $$('button', choc).forEach(b => b.onclick = () => {
         if (q.done) return;
         const i = +b.dataset.i; if (q.filled.has(i)) { q.filled.delete(i); sfx.untap(); } else { q.filled.add(i); sfx.tap(); }
         b.classList.toggle('filled', q.filled.has(i)); b.setAttribute('aria-pressed', q.filled.has(i));
-        $('#feedback').innerHTML = `You have coloured ${frac(q.filled.size, q.pieces)}`; $('#feedback').className = 'feedback';
+        $('#qCount').innerHTML = `${q.filled.size} of ${q.pieces} coloured`;
+        fb.className = 'feedback'; fb.innerHTML = '';
       });
       opt.hidden = true; opt.innerHTML = '';
-      act.innerHTML = `<button class="btn primary" id="qCheck">Check</button>`;
+      act.innerHTML = `<button class="btn primary" id="qCheck">Check</button><span class="counter" id="qCount">0 of ${q.pieces} coloured</span>`;
       $('#qCheck').onclick = checkPaint;
     }
   }
@@ -553,8 +629,9 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
     const big = streak && streak % 5 === 0;
     (big ? sfx.great : sfx.good)(); confetti(big ? 220 : 70);
     const fb = $('#feedback'); fb.className = 'feedback good';
-    fb.innerHTML = (big ? `<strong>Five in a row! Brilliant!</strong> ` : q.tries === 0 ? 'Correct, one star for you! ' : 'You got it! ') + msg;
+    fb.innerHTML = (big ? 'Five in a row! Brilliant! ' : q.tries === 0 ? 'Correct, that’s a star! ' : 'You got it! ') + msg;
     $('#qActions').innerHTML = `<button class="btn primary" id="qNext">Next question</button>`;
+    $('#qSkip').hidden = true;
     $('#qNext').onclick = () => { sfx.tap(); newQuestion(); };
     $('#qNext').focus({ preventScroll: true });
     $('#choc').classList.add('locked');
@@ -564,29 +641,30 @@ nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; marg
     const a = +b.dataset.a, d = +b.dataset.b;
     if (a === q.n && d === q.d) {
       b.classList.add('right'); $$('#options .btn').forEach(x => x.disabled = x !== b);
-      win(`${q.n} of the ${q.d} pieces are gone, so ${words(q.n, q.d)} has been eaten.`);
+      win(`${q.n} of the ${q.d} pieces are gone: ${words(q.n, q.d)}.`);
     } else {
       q.tries++; streak = 0; paintStars(); sfx.bad(); b.classList.add('wrong'); b.disabled = true;
       const fb = $('#feedback'); fb.className = 'feedback bad';
-      fb.innerHTML = `Not quite. Count all the pieces in the bar first (eaten ones too), then count the eaten pieces.`;
+      fb.textContent = 'Not quite. Count every piece in the bar (eaten ones too), then count the eaten pieces.';
     }
   }
   function checkPaint() {
     if (q.done) return;
     const [n, d] = q.t, f = q.filled.size, need = n * q.pieces / d;
     if (f === need) {
-      const extra = q.pieces !== d ? ` ${frac(f, q.pieces)} is the same as ${frac(n, d)}.` : '';
-      win(`You coloured ${f} of ${q.pieces} pieces.${extra}`);
+      win(q.pieces !== d ? `${ifrac(f, q.pieces)} is the same as ${ifrac(n, d)}.` : `${f} of ${q.pieces} pieces.`);
     } else {
       q.tries++; streak = 0; paintStars(); sfx.bad();
       const fb = $('#feedback'); fb.className = 'feedback bad';
       fb.innerHTML = q.pieces === d
-        ? `You coloured ${frac(f, q.pieces)}. The bottom number tells you the bar has ${d} pieces; the top number tells you how many to colour.`
-        : `You coloured ${frac(f, q.pieces)}. This bar has ${q.pieces} pieces, not ${d}. Split it into ${d} equal groups of ${q.pieces / d} and colour ${n} group${n > 1 ? 's' : ''}.`;
+        ? `You coloured ${ifrac(f, q.pieces)}. The bottom number is how many pieces the bar has; the top number is how many to colour.`
+        : `You coloured ${ifrac(f, q.pieces)}. This bar has ${q.pieces} pieces, not ${d}. Split it into ${d} equal groups of ${q.pieces / d} and colour ${n} group${n > 1 ? 's' : ''}.`;
     }
   }
   $('#qSkip').onclick = () => { streak = 0; paintStars(); sfx.untap(); newQuestion(); };
   paintStars(); newQuestion();
+
+  showTab(store.get('fk-tab', 'pizza'));
 })();
 </script>
 </body>
