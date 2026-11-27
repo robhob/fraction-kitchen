@@ -1,0 +1,17 @@
+{
+  "name": "Fraction Kitchen",
+  "short_name": "Fractions",
+  "description": "Slice pizzas, build a fraction wall, compare fractions and earn stars in a chocolate-bar quiz.",
+  "lang": "en-GB",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EAF1F7",
+  "theme_color": "#E2492F",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
