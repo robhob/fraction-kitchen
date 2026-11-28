@@ -14,3 +14,7 @@ Each activity has "Talk about it" prompts for the adult teaching.
 ## Running it
 
 It is a single static file, `index.html`, with no build step. Open it in a browser, or deploy the folder to any static host such as Netlify (publish directory: `.`).
+
+## Fonts
+
+[Lexend](https://github.com/googlefonts/lexend) and [Nunito](https://github.com/googlefonts/nunito) are stored in `fonts/`, so the site does not depend on Google Fonts. Both are licensed under the SIL Open Font License 1.1 (see the `OFL-*.txt` files).
